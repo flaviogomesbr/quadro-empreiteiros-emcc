@@ -157,14 +157,14 @@ body{background:#F6F5F2;color:#23231F;margin:0;font-family:system-ui,-apple-syst
 .rail-nav button{display:flex;align-items:center;gap:10px}
 .rail-nav .nav-ico{display:flex;flex:none}
 .rail-nav .nav-ico svg{width:18px;height:18px;display:block}
-.rail-fields{padding:2px 14px 4px;display:flex;flex-direction:column;gap:5px}
+.rail-fields{padding:2px 14px 0;display:flex;flex-direction:column;gap:4px}
 .rail-fields .fld label{display:block;font-size:12px;color:#bdbdb8;margin-bottom:2px}
 .zoomCtl{position:fixed;right:28px;bottom:28px;display:flex;flex-direction:column;gap:10px;z-index:50}
 .zoomCtl button{width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#111;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;padding:0}
 .zoomCtl button:hover{background:#f3ecfb}
 .zoomCtl button:disabled{color:#bbb;cursor:default;background:#fff}
 .msel{position:relative}
-.msel-btn{width:100%;padding:8px;font:inherit;font-size:13px;border:1px solid #555;border-radius:8px;background:#fff;color:#111;text-align:left;cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msel-btn{width:100%;padding:6px 8px;font:inherit;font-size:13px;border:1px solid #555;border-radius:8px;background:#fff;color:#111;text-align:left;cursor:pointer;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msel-pan{position:absolute;left:0;right:0;top:100%;margin-top:2px;z-index:30;background:#fff;color:#111;border:1px solid #999;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.28);max-height:300px;overflow:auto;padding:6px}
 .msel-pan[hidden]{display:none}
 .rail-fields .fld .msel-op[hidden]{display:none}
@@ -172,6 +172,7 @@ body{background:#F6F5F2;color:#23231F;margin:0;font-family:system-ui,-apple-syst
 .msel-op:hover{background:#f3ecfb}
 .rail-fields .msel-op input{width:auto;flex:none;padding:0;border:0;margin:0;accent-color:#7119A7;min-width:0}
 .rail-fields .msel-busca{margin:0 0 6px;padding:7px 8px;font-size:13px}
+.sit-bloco{border-bottom:1px solid #eee;margin-bottom:4px;padding-bottom:4px}
 .msel-acoes{display:flex;gap:6px;margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid #eee}
 .msel-acoes button{flex:1 1 0;min-width:0;white-space:nowrap;font:inherit;font-size:11px;padding:6px 2px;border:1px solid #7119A7;background:#fff;color:#7119A7;border-radius:6px;cursor:pointer}
 .rail-fields select{width:100%;padding:6px 8px;font-size:13px;border:1px solid #555;border-radius:8px;background:#fff;color:#111;min-width:0}
@@ -192,7 +193,7 @@ body{background:#F6F5F2;color:#23231F;margin:0;font-family:system-ui,-apple-syst
 .mesPainel .mgrid button.on{background:#7119A7;color:#fff;font-weight:bold}
 .mesPainel .mgrid button:disabled{color:#c9c9c9;cursor:default}
 .rail-fields .pair select{flex:1}
-.rail-fields .btn-limpar{width:100%;margin-top:4px}
+.rail-fields .btn-limpar{width:100%;margin-top:2px}
 .rail-foot{margin-top:auto;padding:4px 16px;font-size:11px;color:#bdbdb8;border-top:1px solid #3a3a39}
 .main{flex:1;min-width:0;padding-bottom:40px}
 .topbar{position:sticky;top:0;z-index:40;background:#3B3B3A;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:3px solid #75B62A}
@@ -342,6 +343,7 @@ table thead th:last-child{border-top-right-radius:9px}
 
     <section class="cardbox" id="sec-quadro">
       <div class="cardhead"><h3>POR SERVIÇO</h3><span class="meta">Empreiteiros por célula de obra × mês</span></div>
+      <div class="nota">***OBRA X = Obra a iniciar, no momento não está em execução</div>
       <div class="meses-nav" id="mesesNav"></div>
       <div class="legend" id="legend"></div>
       <div class="scroll"><div class="board" id="board"></div></div>
@@ -399,7 +401,9 @@ const MESES = ["NOV", "DEZ", "JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "A
 const ANOS = [2026, 2026, 2027, 2027, 2027, 2027, 2027, 2027, 2027, 2027, 2027, 2027, 2027, 2027, 2028, 2028, 2028, 2028, 2028, 2028, 2028, 2028, 2028, 2028, 2028, 2028, 2029, 2029, 2029, 2029, 2029, 2029, 2029, 2029, 2029, 2029, 2029, 2029, 2030, 2030, 2030, 2030, 2030];
 const ROTULO = m => `${MESES[m].toLowerCase()}/${String(ANOS[m]).slice(-2)}`;
 const NOBRAS = 24;
-const OBRA_NOMES = ["ARTE PENHA [Penha 035]", "ATLAS IPIRANGA [Ipiranga 035]", "ICÔNICO JARAGUÁ [Pirituba 069]", "LINE PARADA INGLESA [Santana 018]", "LINE PRAÇA DA ÁRVORE [Vila Mariana 049]", "MOB BARRA FUNDA [Sé 068]", "MOB CAMPO LIMPO", "ORIGEM ITAQUERA [Itaquera 097]", "SERENA RESIDENCE [Penha 059]", "SINFONIA [Santo Amaro 013]", "URB BARRA FUNDA [Sé 070]", "VIEW PARQUE ECOLÓGICO [Penha 058]", "VILLAGIO DOS EUCALIPTOS [Jundiaí 069]", "[Opera Santo Amaro - Cond. 2 - MOD I]", "[Vila Prudente 086]", "SPLENDIDO [Jundiaí 066]", "[Mooca 131]", "[Opera Santo Amaro - Cond. 2 - MOD II]", "[Itaquera 117]", "[São Miguel Paulista 015]", "CAMINHOS PARQUE DO CARMO [Itaquera 109 - Cond.04]", "CAMINHOS PARQUE DO CARMO [Itaquera 109 - Cond.02]", "[Jundiaí 097]", "[Guarulhos 124 - MOD. I]"];
+const OBRAS_LANCAR = new Set([13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);   // obras a lançar (não estão em execução)
+const obraLancar = o => OBRAS_LANCAR.has(o);
+const OBRA_NOMES = ["ARTE PENHA [Penha 035]", "ATLAS IPIRANGA [Ipiranga 035]", "ICÔNICO JARAGUÁ [Pirituba 069]", "LINE PARADA INGLESA [Santana 018]", "LINE PRAÇA DA ÁRVORE [Vila Mariana 049]", "MOB BARRA FUNDA [Sé 068]", "MOB CAMPO LIMPO", "ORIGEM ITAQUERA [Itaquera 097]", "SERENA RESIDENCE [Penha 059]", "SINFONIA [Santo Amaro 013]", "URB BARRA FUNDA [Sé 070]", "VIEW PARQUE ECOLÓGICO [Penha 058]", "VILLAGIO DOS EUCALIPTOS [Jundiaí 069]", "***[Opera Santo Amaro - Cond. 2 - MOD I]", "***[Vila Prudente 086]", "***SPLENDIDO [Jundiaí 066]", "***[Mooca 131]", "***[Opera Santo Amaro - Cond. 2 - MOD II]", "***[Itaquera 117]", "***[São Miguel Paulista 015]", "***CAMINHOS PARQUE DO CARMO [Itaquera 109 - Cond.04]", "***CAMINHOS PARQUE DO CARMO [Itaquera 109 - Cond.02]", "***[Jundiaí 097]", "***[Guarulhos 124 - MOD. I]"];
 const OCULTOS = SERV.map((x,i)=>(x[0]==="(oculta)"||x[0]==="PORTARIA")?i:-1).filter(i=>i>=0);
 const IDX_PISC = SERV.findIndex(x=>x[0]==="Piscina");
 
@@ -6333,12 +6337,12 @@ function pintarKpis(){
   const meses = mesesVisiveis();
   // contagens dinâmicas conforme o período: serviços, obras e empreiteiros com atividade nos meses visíveis
   const servAt = new Set(), obrAt = new Set(), contAt = new Set();
-  ASSIGN.forEach(a=>{ if(meses.includes(a.m) && !OCULTOS.includes(a.s)){ servAt.add(a.s); obrAt.add(a.o); contAt.add(a.c); } });
-  PENDENTE.forEach(p=>{ if(meses.includes(p.m) && !OCULTOS.includes(p.s)){ servAt.add(p.s); obrAt.add(p.o); } });
+  ASSIGN.forEach(a=>{ if(meses.includes(a.m) && obraOk(a.o) && !OCULTOS.includes(a.s)){ servAt.add(a.s); obrAt.add(a.o); contAt.add(a.c); } });
+  PENDENTE.forEach(p=>{ if(meses.includes(p.m) && obraOk(p.o) && !OCULTOS.includes(p.s)){ servAt.add(p.s); obrAt.add(p.o); } });
   const servAtivos = servAt.size, obrasAtivas = obrAt.size, contAtivos = contAt.size;
   // empreiteiro com mais alocações (células-mês) nos meses visíveis, com o serviço em que mais aparece
   const porCont = new Map();
-  ASSIGN.forEach(a=>{ if(!meses.includes(a.m)) return;
+  ASSIGN.forEach(a=>{ if(!meses.includes(a.m) || !obraOk(a.o)) return;
     if(!porCont.has(a.c)) porCont.set(a.c, {n:0, servs:new Map()});
     const r = porCont.get(a.c); r.n++; r.servs.set(a.s, (r.servs.get(a.s)||0)+1); });
   let topC = null;
@@ -6348,20 +6352,20 @@ function pintarKpis(){
   // serviço com mais EM COTAÇÃO / NECESSIDADE COTAÇÃO (células-mês) nos meses visíveis
   const topPend = kind => {
     const cont = new Map();
-    PENDENTE.forEach(p=>{ if(p.kind!==kind || !meses.includes(p.m)) return; cont.set(p.s,(cont.get(p.s)||0)+1); });
+    PENDENTE.forEach(p=>{ if(p.kind!==kind || !meses.includes(p.m) || !obraOk(p.o)) return; cont.set(p.s,(cont.get(p.s)||0)+1); });
     let best=null; cont.forEach((v,s)=>{ if(!best || v>best[1]) best=[s,v]; });
     return best ? {nome: SERV[best[0]][0], sub: `${best[1]} células-mês`} : {nome:"—", sub:""};
   };
   const cot = topPend("COT"), plan = topPend("PLAN");
   // serviços críticos: com exatamente 1 ou 2 empreiteiros alocados nos meses visíveis
   const empsPorServ = new Map();
-  ASSIGN.forEach(a=>{ if(!meses.includes(a.m) || OCULTOS.includes(a.s)) return; if(!empsPorServ.has(a.s)) empsPorServ.set(a.s, new Set()); empsPorServ.get(a.s).add(a.c); });
+  ASSIGN.forEach(a=>{ if(!meses.includes(a.m) || !obraOk(a.o) || OCULTOS.includes(a.s)) return; if(!empsPorServ.has(a.s)) empsPorServ.set(a.s, new Set()); empsPorServ.get(a.s).add(a.c); });
   // top 3 empreiteiros com mais alocações (células-mês) nos meses visíveis
   // alocações possíveis = células obra × mês em que cada serviço do empreiteiro está em execução (alocado ou pendente), nos meses visíveis
   const celAtiva = new Set();
-  ASSIGN.forEach(a=>{ if(meses.includes(a.m)) celAtiva.add(`${a.s}|${a.o}|${a.m}`); });
-  PENDENTE.forEach(p=>{ if(meses.includes(p.m)) celAtiva.add(`${p.s}|${p.o}|${p.m}`); });
-  const possiveis = c => c.servs.reduce((t,s)=> t + [...Array(NOBRAS).keys()].reduce((u,o)=>
+  ASSIGN.forEach(a=>{ if(meses.includes(a.m) && obraOk(a.o)) celAtiva.add(`${a.s}|${a.o}|${a.m}`); });
+  PENDENTE.forEach(p=>{ if(meses.includes(p.m) && obraOk(p.o)) celAtiva.add(`${p.s}|${p.o}|${p.m}`); });
+  const possiveis = c => c.servs.reduce((t,s)=> t + obrasSel().reduce((u,o)=>
     u + (["concluído","não se aplica"].includes(CELULA_STATUS[`${s}|${o}`]) ? 0 : meses.filter(m=>celAtiva.has(`${s}|${o}|${m}`)).length), 0), 0);
   const top3 = [...porCont.entries()].map(([c,r])=>({nome: CONTR[c].nome, n: r.n, c, servs: CONTR[c].servs.map(x=>SERV[x][0].split(" - ")[0]).join(" E ")}))
     .sort((a,b)=> b.n-a.n || a.nome.localeCompare(b.nome,"pt-BR")).slice(0,5).map(t=>({...t, p: possiveis(CONTR[t.c])}));
@@ -6434,7 +6438,8 @@ function pintarServicos(meses, modo){
     obrasBase.forEach(o=>{
       if(CELULA_STATUS[`${s}|${o}`]==="concluído") return;   // obra já concluída neste serviço: oculta
       const ativo = meses.some(m=>itensCelula(s,m,o,0).length>0 || pendDe(s,o,m).length>0);
-      if(statusKinds()===null ? (!parc(filtroEmp) || ativo) : ativo) lista.push({o, ln:0});
+      const exigeAtivo = parc(filtroServ) || parc(filtroEmp) || statusKinds()!==null;
+      if(!exigeAtivo || ativo) lista.push({o, ln:0});
     });
     if(!lista.length) return;
     linhas += lista.length;
@@ -6443,7 +6448,7 @@ function pintarServicos(meses, modo){
       const repetida = r>0 && lista[r-1].o===o;
       if(!repetida){
         const ocupa = (r+1<lista.length && lista[r+1].o===o) ? 2 : 1;
-        h += `<div class="ob" style="grid-row:${r+1} / span ${ocupa}" title="Obra ${o+1} — ${OBRA_NOMES[o]}"><b>${o+1}</b>${OBRA_NOMES[o]}</div>`;
+        h += `<div class="ob" style="grid-row:${r+1} / span ${ocupa}" title="Obra ${r+1} — ${OBRA_NOMES[o]}"><b>${r+1}</b>${OBRA_NOMES[o]}</div>`;
         const f = faixa.get(`${s}|${o}`);
         const txtIni = f ? ROTULO(f.a) : "—", txtFim = f ? ROTULO(f.b) : "—", txtDur = f ? String(f.b-f.a+1) : "—";
         const rw = `grid-row:${r+1} / span ${ocupa}`;
@@ -6487,7 +6492,10 @@ const selEmp = c => !parc(filtroEmp) || filtroEmp.has(c);
 const statusKinds = () => (filtroStatus.size===0 || filtroStatus.has("ALL")) ? null : filtroStatus;
 // com empreiteiro(s) selecionado(s), as pendências (NECESSIDADE / EM COTAÇÃO) só aparecem se marcadas no Status (ou TODOS)
 const selStat = k => statusKinds()===null ? (!parc(filtroEmp) || filtroStatus.has("ALL")) : filtroStatus.has(k);
-const obrasSel = () => parc(filtroObra) ? [...filtroObra].sort((a,b)=>a-b) : [...Array(NOBRAS).keys()];
+let filtroSit = new Set();   // caixas dentro do filtro Obra; nenhuma ou ambas marcadas = todas
+filtroSit._n = 2;
+const obraOk = o => (!parc(filtroObra) || filtroObra.has(o)) && (!parc(filtroSit) || filtroSit.has(obraLancar(o) ? "LANCAR" : "ATIVAS"));
+const obrasSel = () => [...Array(NOBRAS).keys()].filter(obraOk);
 // com empreiteiro selecionado: só serviços em que ele está alocado no período (servsEmp), com as obras sem alocação desses serviços
 let servsEmp = null;
 // índices por célula/obra-mês: evitam varrer ASSIGN/PENDENTE a cada célula desenhada
@@ -6505,6 +6513,9 @@ function pintarObras(meses, modo){
   let obrasVis = obrasSel();
   // serviço concluído na obra: oculta a obra (se algum dos serviços selecionados ainda não estiver concluído)
   if(filtroServ.size>0) obrasVis = obrasVis.filter(o => [...filtroServ].some(s => CELULA_STATUS[`${s}|${o}`]!=="concluído"));
+  if(parc(filtroServ)) obrasVis = obrasVis.filter(o => meses.some(m =>
+    (statusKinds()===null && (assignPorObraMes.get(`${o}|${m}`)||[]).some(a=>selServ(a.s) && selEmp(a.c))) ||
+    (pendPorObraMes.get(`${o}|${m}`)||[]).some(p=>selServ(p.s) && selStat(p.kind))));
   if(servsEmp) obrasVis = obrasVis.filter(o => meses.some(m =>
     (statusKinds()===null && (assignPorObraMes.get(`${o}|${m}`)||[]).some(a=>filtroEmp.has(a.c) && selServ(a.s))) ||
     (pendPorObraMes.get(`${o}|${m}`)||[]).some(p=>servsEmp.has(p.s) && selServ(p.s) && selStat(p.kind))));
@@ -6557,7 +6568,7 @@ function pintarTabela(){
   ASSIGN.forEach(a=>{ const l=assignPorC.get(a.c); l ? l.push(a) : assignPorC.set(a.c,[a]); });
   let linhas = CONTR.filter(c=>statusKinds()===null && (!parc(filtroEmp) || filtroEmp.has(c.id)) && (!parc(filtroServ) || c.servs.some(x=>filtroServ.has(x))))
     .map(c=>{
-      const reg = (assignPorC.get(c.id)||[]).filter(a=>meses.includes(a.m) && (!parc(filtroObra) || filtroObra.has(a.o)));
+      const reg = (assignPorC.get(c.id)||[]).filter(a=>meses.includes(a.m) && obraOk(a.o));
       const ativos = new Set(reg.map(a=>a.m)).size;
       const obrasIds = [...new Set(reg.map(a=>a.o))].sort((x,y)=>x-y);
       const obras = obrasIds.map(o=>OBRA_NOMES[o]).join(", ");
@@ -6674,11 +6685,12 @@ function montaMulti(boxId, rotuloTodos, opcoes, set, comBusca=false){
   if(busca) busca.addEventListener("input",()=>{
     const norm = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
     const t = norm(busca.value.trim());
-    pan.querySelectorAll(".msel-op").forEach(l=>{ l.hidden = t!=="" && !norm(l.textContent).includes(t); });
+    pan.querySelectorAll(".msel-op:not(.sit-op)").forEach(l=>{ l.hidden = t!=="" && !norm(l.textContent).includes(t); });
   });
   pan.addEventListener("change",e=>{
     const cb = e.target; if(cb.type!=="checkbox") return;
     const op = opcoes.find(o=>String(o.v)===cb.value);
+    if(!op) return;   // caixa de outro filtro dentro deste painel
     if(cb.checked) set.add(op.v); else [...set].forEach(v=>{ if(String(v)===cb.value) set.delete(v); });
     sync(); pintarTudo();
   });
@@ -6689,7 +6701,19 @@ document.addEventListener("click",()=>{ document.querySelectorAll(".msel-pan").f
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") document.querySelectorAll(".msel-pan").forEach(x=>x.hidden=true); });
 let zoomCrono = 1;   // zoom do cronograma (colunas de meses)
 function mudaZoom(d){ zoomCrono = Math.min(2, Math.max(0.6, Math.round((zoomCrono + d)*10)/10)); pintarTudo(); }
+// rótulo do botão do filtro Obra: considera também as caixas de situação
+function atualizaRotuloObra(){
+  // as caixas de situação acompanham o filtro sempre (o painel de obras as redesenha a cada clique)
+  document.querySelectorAll("#filtroObra .sit-bloco input").forEach(cb=>{ cb.checked = filtroSit.has(cb.value); });
+  const btn = document.querySelector("#filtroObra .msel-btn"); if(!btn) return;
+  if(parc(filtroObra)){
+    btn.textContent = filtroObra.size===1 ? `${[...filtroObra][0]+1} · ${OBRA_NOMES[[...filtroObra][0]]}` : `${filtroObra.size} selecionados`;
+  } else if(parc(filtroSit)){
+    btn.textContent = filtroSit.has("ATIVAS") ? "OBRAS ATIVAS" : "OBRAS A INICIAR";
+  } else btn.textContent = "Todas as obras";
+}
 function pintarTudo(){
+  atualizaRotuloObra();
   const meses = mesesVisiveis();
   servsEmp = !parc(filtroEmp) ? null : new Set(ASSIGN.filter(a=>filtroEmp.has(a.c) && meses.includes(a.m)).map(a=>a.s));
   const board = document.getElementById("board");
@@ -6761,11 +6785,30 @@ if(typeof document !== "undefined"){
   document.getElementById("fPeriodo").value = periodo.tipo;
   pintarPeriodoCampos();
   montaMulti("filtroObra", "Todas as obras", OBRA_NOMES.map((n,o)=>({v:o,t:`${o+1} · ${n}`})), filtroObra, true);
+  const panObra = document.querySelector("#filtroObra .msel-pan");
+  const blocoSit = document.createElement("div");
+  blocoSit.className = "sit-bloco";
+  blocoSit.innerHTML = [["ATIVAS","OBRAS ATIVAS"],["LANCAR","OBRAS A INICIAR"]].map(([v,t])=>`<label class="msel-op sit-op"><input type="checkbox" value="${v}"> ${t}</label>`).join("");
+  panObra.querySelector(".msel-acoes").after(blocoSit);
+  blocoSit.addEventListener("click",e=>e.stopPropagation());
+  panObra.addEventListener("click",e=>{   // Selecionar tudo / Desmarcar tudo também afetam as duas situações
+    const b = e.target.closest("button[data-a]"); if(!b) return;
+    if(b.dataset.a==="tudo"){ filtroSit.add("ATIVAS"); filtroSit.add("LANCAR"); }
+    else filtroSit.clear();   // Desmarcar tudo também limpa as duas situações
+    multis.forEach(f=>f()); pintarTudo();
+  });
+  blocoSit.addEventListener("change",e=>{
+    e.stopPropagation();
+    const cb = e.target; if(cb.type!=="checkbox") return;
+    if(cb.checked) filtroSit.add(cb.value); else filtroSit.delete(cb.value);
+    multis.forEach(f=>f()); pintarTudo();
+  });
+  multis.push(()=>blocoSit.querySelectorAll("input").forEach(cb=>{ cb.checked = filtroSit.has(cb.value); }));
   montaMulti("fStatus", "Todos", [{v:"PLAN",t:"NECESSIDADE COTAÇÃO"},{v:"COT",t:"EM COTAÇÃO"},{v:"ALL",t:"EXIBIR EMPREITEIROS"}], filtroStatus);
   const limpar = {
     quadro(){ filtroEmp.clear(); filtroServ.clear(); filtroStatus.clear(); multis.forEach(f=>f()); pintarTudo(); },
     meses(){ periodo = periodoPadrao(); document.getElementById("fPeriodo").value=periodo.tipo; pintarPeriodoCampos(); pintarTudo(); },
-    obra(){ filtroObra.clear(); multis.forEach(f=>f()); pintarTudo(); },
+    obra(){ filtroObra.clear(); filtroSit.clear(); multis.forEach(f=>f()); pintarTudo(); },
   };
   document.querySelectorAll("button[data-limpar]").forEach(b=>b.addEventListener("click",()=>limpar[b.dataset.limpar]()));
   document.getElementById("limparFiltro").addEventListener("click",()=>{ Object.values(limpar).forEach(f=>f()); });
