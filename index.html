@@ -172,7 +172,7 @@ body{background:#F6F5F2;color:#23231F;margin:0;font-family:system-ui,-apple-syst
 .rail-fields .msel-op input{width:auto;flex:none;padding:0;border:0;margin:0;accent-color:#7119A7;min-width:0}
 .rail-fields .msel-busca{margin:0 0 6px;padding:7px 8px;font-size:13px}
 .msel-acoes{display:flex;gap:6px;margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid #eee}
-.msel-acoes button{flex:1;font:inherit;font-size:12px;padding:6px 4px;border:1px solid #7119A7;background:#fff;color:#7119A7;border-radius:6px;cursor:pointer}
+.msel-acoes button{flex:1 1 0;min-width:0;white-space:nowrap;font:inherit;font-size:11px;padding:6px 2px;border:1px solid #7119A7;background:#fff;color:#7119A7;border-radius:6px;cursor:pointer}
 .rail-fields select{width:100%;padding:8px;font-size:13px;border:1px solid #555;border-radius:8px;background:#fff;color:#111;min-width:0}
 .rail-fields .pair{display:flex;gap:6px}
 .rail-fields input{width:100%;padding:8px;font-size:13px;border:1px solid #555;border-radius:8px;background:#fff;color:#111;min-width:0;margin-bottom:6px}
@@ -6745,7 +6745,7 @@ if(typeof document !== "undefined"){
   document.getElementById("fPeriodo").value = periodo.tipo;
   pintarPeriodoCampos();
   montaMulti("filtroObra", "Todas as obras", OBRA_NOMES.map((n,o)=>({v:o,t:`${o+1} · ${n}`})), filtroObra, true);
-  montaMulti("fStatus", "Todos", [{v:"ALL",t:"EXIBIR EMPREITEIROS"},{v:"PLAN",t:"NECESSIDADE COTAÇÃO"},{v:"COT",t:"EM COTAÇÃO"}], filtroStatus);
+  montaMulti("fStatus", "Todos", [{v:"PLAN",t:"NECESSIDADE COTAÇÃO"},{v:"COT",t:"EM COTAÇÃO"},{v:"ALL",t:"EXIBIR EMPREITEIROS"}], filtroStatus);
   const limpar = {
     quadro(){ filtroEmp.clear(); filtroServ.clear(); filtroStatus.clear(); multis.forEach(f=>f()); pintarTudo(); },
     meses(){ periodo = periodoPadrao(); document.getElementById("fPeriodo").value=periodo.tipo; pintarPeriodoCampos(); pintarTudo(); },
