@@ -353,7 +353,7 @@ table thead th:last-child{border-top-right-radius:9px}
 
     <section class="cardbox" id="sec-emp">
       <div class="cardhead"><h3>POR EMPREITEIRO</h3></div>
-      <div class="nota">Esta tabela segue o Recorte (obra, serviço, empreiteiro e meses). Meses ociosos = meses do período sem nenhum empreiteiro alocado.</div>
+      <div class="nota">Esta tabela segue o Recorte (obra, serviço, empreiteiro e meses). Meses ociosos = meses do período em que o empreiteiro não está alocado em nenhuma obra no período selecionado</div>
       <div class="tabela-wrap"><table>
         <thead><tr><th>Empreiteiro</th><th>Serviço</th><th>Obras</th><th>Qtde. obras</th><th class="ord" data-ord="ativos" title="Clique para ordenar">Meses ativos<span class="seta"></span></th><th class="ord" data-ord="ociosos" title="Clique para ordenar">Meses ociosos<span class="seta"></span></th></tr></thead>
         <tbody id="tabela"></tbody>
@@ -6511,7 +6511,7 @@ function pintarObras(meses, modo){
       const chips = itens.map(a=>{
         const cor = corDo(a, modo);
         const c = CONTR[a.c];
-        return `<div class="ch" style="background:${cor};color:${textoSobre(cor)}" title="${c.nome} · ${SERV[a.s][0]} · Obra ${o+1} · ${MESES[m].toLowerCase()}"><b>${c.nome}</b><small>${SERV[a.s][0]}</small></div>`;
+        return `<div class="ch" style="background:${cor};color:${textoSobre(cor)}" title="${c.nome} · ${SERV[a.s][0]} · Obra ${o+1} · ${MESES[m].toLowerCase()}"><b>${c.nome}${a.eq ? " "+a.eq : ""}</b><small>${SERV[a.s][0]}</small></div>`;
       }).join("");
       const chipsPend = pendMapa.map(p=>`<div class="ch ${p.kind==="COT"?"cot":"plan"}" title="${p.kind==="COT"?"EM COTAÇÃO":"NECESSIDADE COTAÇÃO"} · ${SERV[p.s][0]} · Obra ${o+1} · ${MESES[m].toLowerCase()}"><b>${p.kind==="COT"?"EM COTAÇÃO":"NECESSIDADE COTAÇÃO"}</b><small>${SERV[p.s][0]}</small></div>`).join("");
       h += `<div class="oc${o%2?" alt":""}">${chips}${chipsPend}${(chips||chipsPend) ? "" : '<span class="vazio">—</span>'}</div>`;
