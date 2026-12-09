@@ -213,7 +213,8 @@ body{background:#F6F5F2;color:#23231F;margin:0;font-family:system-ui,-apple-syst
 .kpi b{display:block;font-size:26px;color:#111}
 th.ord{cursor:pointer;user-select:none;white-space:nowrap}
 th.ord:hover{text-decoration:underline}
-.kpi b.kb{font-size:17px;line-height:1.25}
+.kpi b.kb{font-size:17px;line-height:1.25;white-space:nowrap}
+.kpi .txt{flex:1;min-width:0}
 .kpi span{font-size:12px;color:#5a5a56}
 .cardbox{background:#fff;border:1px solid #E4E2DD;border-radius:12px;padding:14px;margin-bottom:16px}
 .cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
@@ -6368,6 +6369,15 @@ function pintarKpis(){
   const servsComN = n => [...empsPorServ.entries()].filter(([,set])=>set.size===n).map(([s])=>SERV[s][0]).sort((x,y)=>x.localeCompare(y,"pt-BR"));
   const critico = (n, rotulo, ico, cls) => { const lista = servsComN(n); return `<div class="kpi ${cls}"><span class="ico">${ico}</span><div class="txt"><b class="kb">${rotulo}</b><span>${lista.length ? lista.map(n=>`• ${n};`).join("<br>") : "—"}</span></div></div>`; };
   const card = (ico, valor, rotulo, sub, cls="") => `<div class="kpi ${cls}"><span class="ico">${ico}</span><div class="txt"><b class="kb">${valor}</b><span>${rotulo}${sub?` · ${sub}`:""}</span></div></div>`;
+  // títulos dos cards em uma linha: reduz a fonte até caber na largura do card
+  // limite = borda interna do card (descontando o padding direito); o texto medido é o da linha inteira
+  const ajustaTitulos = () => document.querySelectorAll("#kpis .kpi b.kb").forEach(b=>{
+    const card = b.closest(".kpi"), cs = getComputedStyle(card);
+    const limite = card.getBoundingClientRect().right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth) - 24 - b.getBoundingClientRect().left;   // 24px de folga até a borda
+    const largTexto = () => { const r = document.createRange(); r.selectNodeContents(b); return r.getBoundingClientRect().width; };
+    let fs = 17; b.style.fontSize = fs+"px";
+    while(largTexto() > limite && fs > 9){ fs -= 0.5; b.style.fontSize = fs+"px"; }
+  });
   document.getElementById("kpis").innerHTML = `
     <div class="kpi"><span class="ico">${ICO.servicos}</span><div class="txt"><b>${servAtivos}</b><span>Serviços cadastrados</span></div></div>
     <div class="kpi"><span class="ico">${ICO.obras}</span><div class="txt"><b>${obrasAtivas}</b><span>Obras simultâneas</span></div></div>
@@ -6375,7 +6385,9 @@ function pintarKpis(){
     ${critico(1, "SERVIÇOS COM APENAS 1 EMPREITEIRO", ICO.alerta, "alto dest1")}
     ${critico(2, "SERVIÇOS COM APENAS 2 EMPREITEIROS", ICO.alerta2, "alto dest2")}
     <div class="kpi alto dest3"><span class="ico">${ICO.destaque}</span><div class="txt"><b class="kb">EMPREITEIROS COM MAIS ALOCAÇÕES</b><span>${listaTop3}</span></div></div>`;
+  ajustaTitulos();
 }
+window.addEventListener("resize", ()=>{ if(typeof ajustaTitulos==="function") ajustaTitulos(); });
 
 function chipsMes(m, modo){
   return CONTR.filter(c=>c.obraMes[m]!==null).map(c=>{
