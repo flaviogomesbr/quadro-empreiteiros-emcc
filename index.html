@@ -521,7 +521,7 @@ const ROTULO = m => `${MESES[m].toLowerCase()}/${String(ANOS[m]).slice(-2)}`;
 const NOBRAS = 24;
 const OBRAS_LANCAR = new Set([13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]);   // obras a lançar (não estão em execução)
 const obraLancar = o => OBRAS_LANCAR.has(o);
-const OBRA_NOMES = ["ARTE PENHA [Penha 035]", "ATLAS IPIRANGA [Ipiranga 035]", "ICÔNICO JARAGUÁ [Pirituba 069]", "LINE PARADA INGLESA [Santana 018]", "LINE PRAÇA DA ÁRVORE [Vila Mariana 049]", "MOB BARRA FUNDA [Sé 068]", "MOB CAMPO LIMPO", "ORIGEM ITAQUERA [Itaquera 097]", "SERENA RESIDENCE [Penha 059]", "SINFONIA [Santo Amaro 013]", "URB BARRA FUNDA [Sé 070]", "VIEW PARQUE ECOLÓGICO [Penha 058]", "VILLAGIO DOS EUCALIPTOS [Jundiaí 069]", "***[Opera Santo Amaro - Cond. 2 - MOD I]", "***[Vila Prudente 086]", "***SPLENDIDO [Jundiaí 066]", "***[Mooca 131]", "***[Opera Santo Amaro - Cond. 2 - MOD II]", "***[Itaquera 117]", "***[São Miguel Paulista 015]", "***CAMINHOS PARQUE DO CARMO [Itaquera 109 - Cond.04]", "***CAMINHOS PARQUE DO CARMO [Itaquera 109 - Cond.02]", "***[Jundiaí 097]", "***[Guarulhos 124 - MOD. I]"];
+const OBRA_NOMES = ["ARTE PENHA [Penha 035]", "ATLAS IPIRANGA [Ipiranga 035]", "ICÔNICO JARAGUÁ [Pirituba 069]", "LINE PARADA INGLESA [Santana 018]", "LINE PRAÇA DA ÁRVORE [Vila Mariana 049]", "MOB BARRA FUNDA [Sé 068]", "MOB CAMPO LIMPO [Campo Limpo 011]", "ORIGEM ITAQUERA [Itaquera 097]", "SERENA RESIDENCE [Penha 059]", "SINFONIA [Santo Amaro 013]", "URB BARRA FUNDA [Sé 070]", "VIEW PARQUE ECOLÓGICO [Penha 058]", "VILLAGIO DOS EUCALIPTOS [Jundiaí 069]", "***[Opera Santo Amaro - Cond. 2 - MOD I]", "***[Vila Prudente 086]", "***SPLENDIDO [Jundiaí 066]", "***[Mooca 131]", "***[Opera Santo Amaro - Cond. 2 - MOD II]", "***[Itaquera 117]", "***[São Miguel Paulista 015]", "***CAMINHOS PARQUE DO CARMO [Itaquera 109 - Cond.04]", "***CAMINHOS PARQUE DO CARMO [Itaquera 109 - Cond.02]", "***[Jundiaí 097]", "***[Guarulhos 124 - MOD. I]"];
 const OCULTOS = SERV.map((x,i)=>(x[0]==="(oculta)"||x[0]==="PORTARIA")?i:-1).filter(i=>i>=0);
 const IDX_PISC = SERV.findIndex(x=>x[0]==="Piscina");
 
@@ -6831,7 +6831,7 @@ function atualizaRotuloObra(){
   if(parc(filtroObra)){
     btn.textContent = filtroObra.size===1 ? `${[...filtroObra][0]+1} · ${OBRA_NOMES[[...filtroObra][0]]}` : `${filtroObra.size} selecionados`;
   } else if(parc(filtroSit)){
-    btn.textContent = filtroSit.has("ATIVAS") ? "OBRAS ATIVAS" : "OBRAS A INICIAR";
+    btn.textContent = filtroSit.has("ATIVAS") ? "OBRAS EM ANDAMENTO" : "OBRAS A INICIAR";
   } else btn.textContent = "Todas as obras";
 }
 function pintarTudo(){
@@ -6916,7 +6916,7 @@ if(typeof document !== "undefined"){
   const panObra = document.querySelector("#filtroObra .msel-pan");
   const blocoSit = document.createElement("div");
   blocoSit.className = "sit-bloco";
-  blocoSit.innerHTML = [["ATIVAS","OBRAS ATIVAS"],["LANCAR","OBRAS A INICIAR"]].map(([v,t])=>`<label class="msel-op sit-op"><input type="checkbox" value="${v}"> ${t}</label>`).join("");
+  blocoSit.innerHTML = [["ATIVAS","OBRAS EM ANDAMENTO"],["LANCAR","OBRAS A INICIAR"]].map(([v,t])=>`<label class="msel-op sit-op"><input type="checkbox" value="${v}"> ${t}</label>`).join("");
   panObra.querySelector(".msel-acoes").after(blocoSit);
   blocoSit.addEventListener("click",e=>e.stopPropagation());
   panObra.addEventListener("click",e=>{   // Selecionar tudo / Desmarcar tudo também afetam as duas situações
