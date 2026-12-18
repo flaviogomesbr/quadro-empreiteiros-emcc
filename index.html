@@ -10,7 +10,7 @@
 body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--preto);color:#fff;min-height:100vh}
 .scroll{overflow:auto;max-height:74vh;border:2px solid var(--verde);background:#fff}
 /* congelar: cabeçalhos ficam fixos ao rolar na vertical; SERVIÇO e OBRA ficam fixos ao rolar na horizontal */
-.hdrwrap{position:sticky;top:0;z-index:6;width:max-content;min-width:100%;display:grid;grid-template-columns:var(--lab) var(--obra) repeat(3,var(--cw)) repeat(var(--n),var(--mw)) var(--fillw);grid-template-rows:34px 30px;background:var(--verde);font-weight:bold;font-size:13px}
+.hdrwrap{position:sticky;top:0;z-index:6;width:max-content;min-width:100%;display:grid;grid-template-columns:var(--lab) var(--obra) var(--cwi,var(--cw)) var(--cwf,var(--cw)) var(--cwd,var(--cw)) repeat(var(--n),var(--mw)) var(--fillw);grid-template-rows:34px 30px;background:var(--verde);font-weight:bold;font-size:13px}
 .hdrwrap{color:#111}
 .stitle{grid-column:1;grid-row:1 / 3;position:sticky;left:0;z-index:7;background:var(--verde);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-left:0;border-right:2px solid var(--linha);border-bottom:1px solid var(--linha);font-size:14px;letter-spacing:.02em}
 .stitle small{font-weight:normal;font-size:11px;color:#222;margin-top:2px}
@@ -121,7 +121,7 @@ button.btn-limpar:hover{filter:brightness(1.12)}
 .sgrid.foot>div{display:flex;align-items:center;justify-content:center;border-left:2.5px solid var(--linha)}
 .sgrid.foot>div:first-child{grid-column:1/3;justify-content:flex-start;padding-left:10px;border-left:none}
 .chip-m{color:#fff;font-size:9px;font-weight:bold;padding:0 3px;border-radius:2px;line-height:14px;white-space:nowrap}
-.sb{width:max-content;min-width:100%;display:grid;grid-template-columns:var(--lab) var(--obra) repeat(3,var(--cw)) repeat(var(--n),var(--mw)) var(--fillw);grid-template-rows:repeat(var(--nr,10),14px);row-gap:0;padding:0;border-bottom:2px solid var(--linha)}
+.sb{width:max-content;min-width:100%;display:grid;grid-template-columns:var(--lab) var(--obra) var(--cwi,var(--cw)) var(--cwf,var(--cw)) var(--cwd,var(--cw)) repeat(var(--n),var(--mw)) var(--fillw);grid-template-rows:repeat(var(--nr,10),14px);row-gap:0;padding:0;border-bottom:2px solid var(--linha)}
 .sfill{grid-column:-2 / -1;grid-row:1 / -1;background:repeating-linear-gradient(135deg,#efefef 0 6px,#e2e2e2 6px 12px);border-left:2.5px solid var(--linha)}
 .sb.branco{background:#fff}
 .sb.cinza{background:var(--cinza)}
@@ -134,7 +134,7 @@ button.btn-limpar:hover{filter:brightness(1.12)}
 @media (max-width:700px){
   .board{--obra:96px}
   .sgrid{grid-template-columns:var(--lab) var(--obra) repeat(var(--n),var(--mw)) var(--fillw)}
-  .sb{grid-template-columns:var(--lab) var(--obra) repeat(3,var(--cw)) repeat(var(--n),var(--mw)) var(--fillw);grid-template-rows:repeat(var(--nr,10),16px)}
+  .sb{grid-template-columns:var(--lab) var(--obra) var(--cwi,var(--cw)) var(--cwf,var(--cw)) var(--cwd,var(--cw)) repeat(var(--n),var(--mw)) var(--fillw);grid-template-rows:repeat(var(--nr,10),16px)}
   .sb-lab{font-size:11px}
   .ob{font-size:8px}
   .mg,.ms{font-size:9px}
@@ -437,6 +437,11 @@ table thead th:last-child{border-top-right-radius:9px}
 /* POR EMPREITEIRO: a linha de título fica fixa ao rolar a tabela (como nos quadros POR SERVIÇO e POR OBRA) */
 .tabela-wrap{overflow:auto;max-height:74vh}
 .tabela-wrap thead th{position:sticky;top:0;z-index:2}
+/* alças de largura (colunas ajustáveis) */
+.rz{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:10}
+.rz:hover,.rz.on{background:#75B62A}
+.hdrwrap .mhd{position:relative}
+#sec-emp table thead th{position:relative}
 </style>
 </head>
 <body>
@@ -448,6 +453,7 @@ table thead th:last-child{border-top-right-radius:9px}
     <div class="fld"><label>Obra</label><div id="filtroObra"></div></div>
     <div class="fld"><label>Serviço</label><div id="filtroServ"></div></div>
     <div class="fld"><label>Empreiteiro</label><div id="filtroEmp"></div></div>
+    <div class="fld"><label>Equipe do empreiteiro</label><div id="filtroEq"></div></div>
     <div class="fld"><label for="fPeriodo">Período</label><select id="fPeriodo"><option value="todo">Todo Período</option><option value="pers" selected>Personalizado</option><option value="mes">Mensal</option><option value="ano">Anual</option></select></div>
     <div class="fld" id="periodoCampos"></div>
     <div class="fld"><label>Status de obras sem alocação</label><div id="fStatus"></div></div>
@@ -6516,8 +6522,8 @@ function pintarKpis(){
   // contagens dinâmicas conforme o período: serviços, obras e empreiteiros com atividade nos meses visíveis
   // mesmos critérios de exibição das tabelas: período, obra, serviço, empreiteiro e status; células concluídas/não se aplica ficam de fora
   const celOk = (s,o) => !CELULA_STATUS[`${s}|${o}`];
-  const okA = a => meses.includes(a.m) && obraOk(a.o) && !OCULTOS.includes(a.s) && selServ(a.s) && selEmp(a.c) && statusKinds()===null && celOk(a.s,a.o);
-  const okP = p => meses.includes(p.m) && obraOk(p.o) && !OCULTOS.includes(p.s) && selServ(p.s) && selStat(p.kind) && celOk(p.s,p.o);
+  const okA = a => meses.includes(a.m) && obraOk(a.o) && !OCULTOS.includes(a.s) && selServ(a.s) && (selEmp(a.c) && selEq(a)) && statusKinds()===null && celOk(a.s,a.o);
+  const okP = p => meses.includes(p.m) && obraOk(p.o) && !OCULTOS.includes(p.s) && selServ(p.s) && selStat(p.kind) && !parc(filtroEq) && celOk(p.s,p.o);
   const servAt = new Set(), obrAt = new Set(), contAt = new Set();
   ASSIGN.forEach(a=>{ if(okA(a)){ servAt.add(a.s); obrAt.add(a.o); contAt.add(a.c); } });
   PENDENTE.forEach(p=>{ if(okP(p)){ servAt.add(p.s); obrAt.add(p.o); } });
@@ -6611,7 +6617,7 @@ function chipsMes(m, modo){
 // células do quadro: empreiteiros da célula (mês x obra), respeitando os filtros
 function itensCelula(s,m,o,ln){
   if(statusKinds()!==null) return [];
-  return (mapaServ.get(chaveServ(s,m,o))||[]).filter(a=>selEmp(a.c));
+  return (mapaServ.get(chaveServ(s,m,o))||[]).filter(a=>(selEmp(a.c) && selEq(a)));
 }
 // subcolunas por mês: quantos empreiteiros/pendências a célula mais cheia do mês exige
 function colunasMes(meses){
@@ -6635,8 +6641,8 @@ function pintarServicos(meses, modo){
   ASSIGN.forEach(a=>reg(a.s,a.o,a.m)); PENDENTE.forEach(p=>reg(p.s,p.o,p.m));
   sobrescreveFaixaServ(faixa);
   ks.forEach(k=>{ ini.push(acc); acc += k; });
-  let h = `<div class="hdrwrap"><div class="stitle ord-h" data-ordv="servico" title="Clique para ordenar (A a Z / Z a A)">SERVIÇO${seta("servico")}<span class="rz rz-lab" title="Arraste a borda para ajustar a largura"></span></div><div class="corner"><span class="cO ord-h" data-ordv="obra" title="Clique para ordenar dentro de cada serviço">OBRA${seta("obra")}</span><span class="rz" title="Arraste a borda para ajustar a largura"></span></div>` +
-    `<div class="mhd ext-h ord-h" data-ordv="inicio" style="grid-column:3" title="Clique para ordenar dentro de cada serviço">MÊS<br>INÍCIO${seta("inicio")}</div><div class="mhd ext-h ord-h" data-ordv="fim" style="grid-column:4" title="Clique para ordenar dentro de cada serviço">MÊS<br>FIM${seta("fim")}</div><div class="mhd ext-h ord-h" data-ordv="dur" style="grid-column:5" title="Clique para ordenar dentro de cada serviço">DURAÇÃO (MESES)${seta("dur")}</div>` +
+  let h = `<div class="hdrwrap"><div class="stitle ord-h" data-ordv="servico" title="Clique para ordenar (A a Z / Z a A)">SERVIÇO${seta("servico")}<span class="rz rz-lab" data-rz="--lab" title="Arraste a borda para ajustar a largura"></span></div><div class="corner"><span class="cO ord-h" data-ordv="obra" title="Clique para ordenar dentro de cada serviço">OBRA${seta("obra")}</span><span class="rz" data-rz="--obra" title="Arraste a borda para ajustar a largura"></span></div>` +
+    `<div class="mhd ext-h ord-h" data-ordv="inicio" style="grid-column:3" title="Clique para ordenar dentro de cada serviço">MÊS<br>INÍCIO${seta("inicio")}<span class="rz" data-rz="--cwi" title="Arraste a borda para ajustar a largura"></span></div><div class="mhd ext-h ord-h" data-ordv="fim" style="grid-column:4" title="Clique para ordenar dentro de cada serviço">MÊS<br>FIM${seta("fim")}<span class="rz" data-rz="--cwf" title="Arraste a borda para ajustar a largura"></span></div><div class="mhd ext-h ord-h" data-ordv="dur" style="grid-column:5" title="Clique para ordenar dentro de cada serviço">DURAÇÃO (MESES)${seta("dur")}<span class="rz" data-rz="--cwd" title="Arraste a borda para ajustar a largura"></span></div>` +
     meses.map((m,i)=>`<div class="mhd" style="grid-column:${ini[i]} / span ${ks[i]}">${ROTULO(m)}</div>`).join("") +
     `<div class="hfill" style="grid-row:1"></div></div>`;
   const obrasBase = obrasSel();
@@ -6652,7 +6658,7 @@ function pintarServicos(meses, modo){
       if(!fimServ) return;   // obra não possui este serviço no cronograma: não é indicada
       if(meses.length && (fimServ.b < Math.min(...meses) || fimServ.a > Math.max(...meses))) return;   // serviço fora do período exibido: oculta
       const ativo = meses.some(m=>itensCelula(s,m,o,0).length>0 || pendDe(s,o,m).length>0);
-      const exigeAtivo = parc(filtroServ) || parc(filtroEmp) || statusKinds()!==null;
+      const exigeAtivo = parc(filtroServ) || parc(filtroEmp) || parc(filtroEq) || statusKinds()!==null;
       if(!exigeAtivo || ativo) lista.push({o, ln:0});
     });
     if(!lista.length) return;
@@ -6714,6 +6720,8 @@ function pintarServicos(meses, modo){
 
 let filtroServ = new Set();   // seleção múltipla; vazio = todos
 let filtroEmp = new Set();
+let filtroEq = new Set();   // equipes do empreiteiro (campo eq das alocações)
+const selEq = a => !parc(filtroEq) || filtroEq.has(a.eq);
 let filtroStatus = new Set();  // "ALL" | "PLAN" | "COT"; vazio = todos
 const parc = set => set.size>0 && set.size<set._n;   // filtro parcial (todos marcados = sem filtro)
 const selServ = s => !parc(filtroServ) || filtroServ.has(s);
@@ -6736,19 +6744,18 @@ const assignPorObraMes = new Map();   // "obra|mês" -> alocações
 ASSIGN.forEach(a=>{ const k=`${a.o}|${a.m}`; const l=assignPorObraMes.get(k); l ? l.push(a) : assignPorObraMes.set(k,[a]); });
 const pendPorObraMes = new Map();   // "obra|mês" -> pendências
 PENDENTE.forEach(p=>{ const k=`${p.o}|${p.m}`; const l=pendPorObraMes.get(k); l ? l.push(p) : pendPorObraMes.set(k,[p]); });
-const pendDe = (s,o,m) => (servsEmp && !servsEmp.has(s)) ? PEND_VAZIO : (pendPorCelula.get(`${s}|${o}|${m}`)||PEND_VAZIO).filter(p=>selStat(p.kind));
+const pendDe = (s,o,m) => (servsEmp && !servsEmp.has(s)) ? PEND_VAZIO : (pendPorCelula.get(`${s}|${o}|${m}`)||PEND_VAZIO).filter(p=>selStat(p.kind) && !parc(filtroEq));
 let filtroObra = new Set();   // vazio = todas as obras
+// obra visível só se tiver alocação (ou pendência, quando aplicável) nos meses exibidos, com todos os filtros ativos
+const obraTemVisivel = (o, meses) => meses.some(m =>
+  (statusKinds()===null && (assignPorObraMes.get(`${o}|${m}`)||[]).some(a=>selServ(a.s) && selEmp(a.c) && selEq(a))) ||
+  (!parc(filtroEq) && (pendPorObraMes.get(`${o}|${m}`)||[]).some(p=>selServ(p.s) && selStat(p.kind) && (!servsEmp || servsEmp.has(p.s)))));
 function pintarObras(meses, modo){
   const lab = telaPequena.matches ? 110 : 190;
   let obrasVis = obrasSel();
   // serviço concluído na obra: oculta a obra (se algum dos serviços selecionados ainda não estiver concluído)
   if(filtroServ.size>0) obrasVis = obrasVis.filter(o => [...filtroServ].some(s => CELULA_STATUS[`${s}|${o}`]!=="concluído"));
-  if(parc(filtroServ)) obrasVis = obrasVis.filter(o => meses.some(m =>
-    (statusKinds()===null && (assignPorObraMes.get(`${o}|${m}`)||[]).some(a=>selServ(a.s) && selEmp(a.c))) ||
-    (pendPorObraMes.get(`${o}|${m}`)||[]).some(p=>selServ(p.s) && selStat(p.kind))));
-  if(servsEmp) obrasVis = obrasVis.filter(o => meses.some(m =>
-    (statusKinds()===null && (assignPorObraMes.get(`${o}|${m}`)||[]).some(a=>filtroEmp.has(a.c) && selServ(a.s))) ||
-    (pendPorObraMes.get(`${o}|${m}`)||[]).some(p=>servsEmp.has(p.s) && selServ(p.s) && selStat(p.kind))));
+  if(parc(filtroServ) || servsEmp || parc(filtroEq)) obrasVis = obrasVis.filter(o => obraTemVisivel(o, meses));
   // faixa de execução de cada obra (primeiro e último mês com alocação ou pendência, em qualquer serviço)
   const faixaObra = new Map();
   const regO = (o,m) => { const f=faixaObra.get(o); if(!f) faixaObra.set(o,{a:m,b:m}); else { f.a=Math.min(f.a,m); f.b=Math.max(f.b,m); } };
@@ -6763,16 +6770,16 @@ function pintarObras(meses, modo){
   // numeração sequencial conforme as obras efetivamente listadas com os filtros
   const seqObra = new Map(obrasVis.map((o,i)=>[o,i+1]));
   const cabecalho = meses.map(m=>`<div class="oh">${ROTULO(m)}</div>`).join("");
-  let h = `<div class="ogrid" style="grid-template-columns:${lab}px 96px 96px 96px repeat(${meses.length}, minmax(${Math.round(150*zoomCrono)}px,1fr))">`;
-  h += `<div class="oh">OBRA</div><div class="oh">MÊS<br>INÍCIO</div><div class="oh">MÊS<br>FIM</div><div class="oh">DURAÇÃO<br>(MESES)</div>${cabecalho}`;
+  let h = `<div class="ogrid" style="grid-template-columns:var(--og0,${lab}px) var(--og1,96px) var(--og2,96px) var(--og3,96px) repeat(${meses.length}, minmax(${Math.round(150*zoomCrono)}px,1fr))">`;
+  h += `<div class="oh">OBRA<span class="rz" data-rz="--og0"></span></div><div class="oh">MÊS<br>INÍCIO<span class="rz" data-rz="--og1"></span></div><div class="oh">MÊS<br>FIM<span class="rz" data-rz="--og2"></span></div><div class="oh">DURAÇÃO<br>(MESES)<span class="rz" data-rz="--og3"></span></div>${cabecalho}`;
   for(const o of obrasVis){
     const alt = seqObra.get(o)%2===0 ? " alt" : "";   // zebrado dinâmico pela posição exibida
     h += `<div class="ol${alt}">${seqObra.get(o)} · ${OBRA_NOMES[o]}</div>`;
     const f = faixaObra.get(o);
     h += `<div class="ext${alt}">${f ? ROTULO(f.a) : "—"}</div><div class="ext${alt}">${f ? ROTULO(f.b) : "—"}</div><div class="ext${alt}">${f ? f.b-f.a+1 : "—"}</div>`;
     meses.forEach(m=>{
-      const itens = statusKinds()!==null ? [] : (assignPorObraMes.get(`${o}|${m}`)||[]).filter(a=>selServ(a.s) && selEmp(a.c));
-      const pendMapa = (pendPorObraMes.get(`${o}|${m}`)||[]).filter(p=>selServ(p.s) && selStat(p.kind) && (!servsEmp || servsEmp.has(p.s)));
+      const itens = statusKinds()!==null ? [] : (assignPorObraMes.get(`${o}|${m}`)||[]).filter(a=>selServ(a.s) && (selEmp(a.c) && selEq(a)));
+      const pendMapa = parc(filtroEq) ? [] : (pendPorObraMes.get(`${o}|${m}`)||[]).filter(p=>selServ(p.s) && selStat(p.kind) && (!servsEmp || servsEmp.has(p.s)));
       const chips = itens.map(a=>{
         const cor = corDo(a, modo);
         const c = CONTR[a.c];
@@ -6805,7 +6812,7 @@ function pintarTabela(){
   const meses = mesesVisiveis();
   const assignPorC = new Map();
   ASSIGN.forEach(a=>{ const l=assignPorC.get(a.c); l ? l.push(a) : assignPorC.set(a.c,[a]); });
-  let linhas = CONTR.filter(c=>statusKinds()===null && (!parc(filtroEmp) || filtroEmp.has(c.id)) && (!parc(filtroServ) || c.servs.some(x=>filtroServ.has(x))))
+  let linhas = CONTR.filter(c=>statusKinds()===null && (!parc(filtroEmp) || filtroEmp.has(c.id)) && (!parc(filtroEq) || ASSIGN.some(a=>a.c===c.id && selEq(a))) && (!parc(filtroServ) || c.servs.some(x=>filtroServ.has(x))))
     .map(c=>{
       const reg = (assignPorC.get(c.id)||[]).filter(a=>meses.includes(a.m) && obraOk(a.o));
       const ativos = new Set(reg.map(a=>a.m)).size;
@@ -6907,7 +6914,8 @@ function larguraColunas(){
 }
 let labManual = null;   // largura da coluna SERVIÇO (ajustada pelo usuário)
 let ordServ = {col: null, dir: 1};   // ordenação dentro de cada serviço (obra, início, fim, duração) ou dos blocos de serviço (servico)
-let obraManual = null;   // largura definida pelo usuário ao arrastar a borda da coluna OBRA
+let obraManual = null;
+let rzManual = {};   // larguras ajustadas pelo usuário, por variável/coluna   // largura definida pelo usuário ao arrastar a borda da coluna OBRA
 // seletor com múltipla escolha (checkboxes) para os filtros do Recorte
 const multis = [];
 function montaMulti(boxId, rotuloTodos, opcoes, set, comBusca=false){
@@ -6959,10 +6967,32 @@ function atualizaRotuloObra(){
     btn.textContent = filtroSit.has("ATIVAS") ? "OBRAS EM ANDAMENTO" : "OBRAS A INICIAR";
   } else btn.textContent = "Todas as obras";
 }
+// opções do filtro de equipe: equipes dos empreiteiros filtrados (ou de todos)
+let eqChave = null;
+function atualizaEqOpcoes(){
+  const set = new Set();
+  ASSIGN.forEach(a=>{ if(a.eq && (!parc(filtroEmp) || filtroEmp.has(a.c))) set.add(a.eq); });
+  const opc = [...set].sort((x,y)=>x.localeCompare(y,"pt-BR")).map(v=>({v, t:v}));
+  [...filtroEq].forEach(v=>{ if(!set.has(v)) filtroEq.delete(v); });   // remove equipes que saíram das opções
+  const chave = opc.map(o=>o.v).join("|");
+  if(chave!==eqChave){
+    eqChave = chave;
+    montaMulti("filtroEq", "Todas as equipes", opc, filtroEq, true);
+  }
+}
+function aplicaRz(k, w){
+  rzManual[k] = w;
+  if(k.startsWith("--tb")){ const th = document.querySelectorAll("#sec-emp table thead th")[+k.slice(4)]; if(th) th.style.width = w+"px"; }
+  else if(k.startsWith("--og")) document.getElementById("obras").style.setProperty(k, w+"px");
+  else document.getElementById("board").style.setProperty(k, w+"px");
+  if(k==="--lab" || k==="--obra") { /* mantido em rzManual e aplicado pelo desenho */ }
+}
+let rzAtivo = null;
 function pintarTudo(){
+  atualizaEqOpcoes();
   atualizaRotuloObra();
   const meses = mesesVisiveis();
-  servsEmp = !parc(filtroEmp) ? null : new Set(ASSIGN.filter(a=>filtroEmp.has(a.c) && meses.includes(a.m)).map(a=>a.s));
+  servsEmp = (!parc(filtroEmp) && !parc(filtroEq)) ? null : new Set(ASSIGN.filter(a=>(!parc(filtroEmp) || filtroEmp.has(a.c)) && selEq(a) && meses.includes(a.m)).map(a=>a.s));
   const board = document.getElementById("board");
   const obras = document.getElementById("obras");
   const larg = larguraColunas();
@@ -6972,10 +7002,12 @@ function pintarTudo(){
   board.style.setProperty("--fzh", Math.max(7, Math.round(13*Math.min(1, zoomCrono)*10)/10)+"px");   // cabeçalho MÊS INÍCIO / MÊS FIM / DURAÇÃO
   board.style.setProperty("--fzc", Math.max(7, Math.round(11*Math.min(1, zoomCrono)*10)/10)+"px");   // datas e durações das linhas
   pintarKpis();
-  board.style.setProperty("--lab", (labManual ?? larg.lab)+"px");
-  board.style.setProperty("--obra", (obraManual ?? larg.obra)+"px");
+  board.style.setProperty("--lab", (rzManual["--lab"] ?? larg.lab)+"px");
+  board.style.setProperty("--obra", (rzManual["--obra"] ?? larg.obra)+"px");
+  ["--cwi","--cwf","--cwd"].forEach(k=>board.style.setProperty(k, (rzManual[k] ?? Math.max(48, Math.round(96*Math.min(1,zoomCrono))))+"px"));
   pintarNav();
   board.innerHTML = pintarServicos(meses, modoAtual);
+  ["--og0","--og1","--og2","--og3"].forEach(k=>{ if(rzManual[k]!=null) obras.style.setProperty(k, rzManual[k]+"px"); });
   obras.innerHTML = pintarObras(meses, modoAtual);
   pintarTabela();
 }
@@ -7067,7 +7099,7 @@ if(typeof document !== "undefined"){
   multis.push(()=>blocoSit.querySelectorAll("input").forEach(cb=>{ cb.checked = filtroSit.has(cb.value); }));
   montaMulti("fStatus", "Todos", [{v:"PLAN",t:"NECESSIDADE COTAÇÃO"},{v:"COT",t:"EM COTAÇÃO"},{v:"ALL",t:"EXIBIR EMPREITEIROS"}], filtroStatus);
   const limpar = {
-    quadro(){ filtroEmp.clear(); filtroServ.clear(); filtroStatus.clear(); multis.forEach(f=>f()); pintarTudo(); },
+    quadro(){ filtroEq.clear(); filtroEmp.clear(); filtroServ.clear(); filtroStatus.clear(); multis.forEach(f=>f()); pintarTudo(); },
     meses(){ periodo = periodoPadrao(); document.getElementById("fPeriodo").value=periodo.tipo; pintarPeriodoCampos(); pintarTudo(); },
     obra(){ filtroObra.clear(); filtroSit.clear(); multis.forEach(f=>f()); pintarTudo(); },
   };
@@ -7094,13 +7126,12 @@ if(typeof document !== "undefined"){
   btnL.addEventListener("click", alternaLateral);
   btnAbrir.addEventListener("click", alternaLateral);
   aplicaLateral();
-  document.querySelectorAll("th.ord").forEach(th=>th.addEventListener("click",()=>{
+  document.querySelectorAll("th.ord").forEach(th=>th.addEventListener("click",e=>{ if(e.target.closest(".rz")) return;
     const col = th.dataset.ord;
     if(ordTab.col===col) ordTab.dir = -ordTab.dir; else { ordTab.col = col; ordTab.dir = 1; }
     pintarTabela();
   }));
   const boardEl = document.getElementById("board");
-  let rzAtivo = null;
   boardEl.addEventListener("click", e=>{
     if(e.target.classList.contains("rz")) return;
     const t = e.target.closest("[data-ordv]");
@@ -7109,19 +7140,23 @@ if(typeof document !== "undefined"){
     if(ordServ.col===col) ordServ.dir = -ordServ.dir; else { ordServ.col = col; ordServ.dir = 1; }
     pintarTudo();
   });
-  boardEl.addEventListener("pointerdown", e=>{
-    if(!e.target.classList.contains("rz")) return;
-    const varNome = e.target.classList.contains("rz-lab") ? "--lab" : "--obra";
-    rzAtivo = {x: e.clientX, w: parseFloat(getComputedStyle(boardEl).getPropertyValue(varNome)) || 170, v: varNome};
-    e.target.classList.add("on"); e.target.setPointerCapture(e.pointerId); e.preventDefault();
+  document.addEventListener("pointerdown", e=>{
+    const r = e.target.closest ? e.target.closest(".rz[data-rz]") : null;
+    if(!r) return;
+    rzAtivo = {x: e.clientX, w: r.parentElement.getBoundingClientRect().width, key: r.dataset.rz, el: r};
+    r.classList.add("on"); r.setPointerCapture(e.pointerId); e.preventDefault();
   });
-  boardEl.addEventListener("pointermove", e=>{
+  document.addEventListener("pointermove", e=>{
     if(!rzAtivo) return;
-    const w = Math.max(100, Math.min(360, Math.round(rzAtivo.w + e.clientX - rzAtivo.x)));
-    if(rzAtivo.v==="--lab"){ labManual = w; boardEl.style.setProperty("--lab", w+"px"); }
-    else { obraManual = w; boardEl.style.setProperty("--obra", w+"px"); }
+    aplicaRz(rzAtivo.key, Math.max(48, Math.min(420, Math.round(rzAtivo.w + e.clientX - rzAtivo.x))));
   });
-  boardEl.addEventListener("pointerup", ()=>{ rzAtivo = null; document.querySelectorAll(".rz.on").forEach(r=>r.classList.remove("on")); });
+  document.addEventListener("pointerup", ()=>{ rzAtivo = null; document.querySelectorAll(".rz.on").forEach(r=>r.classList.remove("on")); });
+  // POR EMPREITEIRO: alça em cada coluna do cabeçalho
+  document.querySelectorAll("#sec-emp table thead th").forEach((th,i)=>{
+    const sp = document.createElement("span"); sp.className = "rz"; sp.dataset.rz = "--tb"+i; sp.title = "Arraste a borda para ajustar a largura";
+    th.appendChild(sp);
+  });
+  Object.keys(rzManual).forEach(k=>aplicaRz(k, rzManual[k]));
   pintarKpis(); pintarTudo(); pintarBarras();
   atualizarAtivo(); // após o primeiro desenho, para medir as seções já preenchidas
   if(telaPequena.addEventListener) telaPequena.addEventListener("change",pintarTudo);
@@ -7138,7 +7173,7 @@ const dataHoraRel = () => { const d=new Date(), p=n=>String(n).padStart(2,"0"); 
 const siglaServRel = s => SERV[s][0].split(" - ")[0];
 function cabecalhoRel(titulo, meses){
   const fil = [["Período", meses.length ? `${ROTULO(meses[0])} a ${ROTULO(meses[meses.length-1])}` : "—"],
-    ["Obra", txtFiltroRel("#filtroObra")], ["Serviço", txtFiltroRel("#filtroServ")], ["Empreiteiro", txtFiltroRel("#filtroEmp")], ["Obras sem alocação", txtFiltroRel("#fStatus")]];
+    ["Obra", txtFiltroRel("#filtroObra")], ["Serviço", txtFiltroRel("#filtroServ")], ["Empreiteiro", txtFiltroRel("#filtroEmp")], ["Equipe do empreiteiro", txtFiltroRel("#filtroEq")], ["Obras sem alocação", txtFiltroRel("#fStatus")]];
   return `<div class="rel-head"><div class="rel-tit"><b>ALOCAÇÃO DE EMPREITEIROS OBRAS SP</b><span>${titulo}</span></div><div class="rel-data">Gerado em ${dataHoraRel()}</div></div>
   <div class="rel-filtros">${fil.map(([k,v])=>`<span><b>${escRel(k)}:</b> ${escRel(v)}</span>`).join("")}</div>`;
 }
@@ -7175,7 +7210,7 @@ function relServico(meses){
   if(!grupos.length) h += `<tr><td colspan="${5+meses.length}">Nenhuma alocação encontrada para os filtros selecionados.</td></tr>`;
   grupos.forEach((g,gi)=>g.obras.forEach((o,i)=>{
     const fx = f.get(`${g.s}|${o}`);
-    h += `<tr style="background:${gi%2 ? "#ffffff" : "#ececec"}">${i===0 ? `<td class="svc" rowspan="${g.obras.length}">${escRel(g.nome)}</td>` : ""}<td>${o+1} · ${escRel(OBRA_NOMES[o])}</td><td class="c">${fx?ROTULO(fx.a):"—"}</td><td class="c">${fx?ROTULO(fx.b):"—"}</td><td class="c">${fx?fx.b-fx.a+1:"—"}</td>${meses.map(m=>`<td>${celulaServRel(g.s,o,m)}</td>`).join("")}</tr>`;
+    h += `<tr style="background:${gi%2 ? "#ffffff" : "#ececec"}">${i===0 ? `<td class="svc" rowspan="${g.obras.length}">${escRel(g.nome)}</td>` : ""}<td>${i+1} · ${escRel(OBRA_NOMES[o])}</td><td class="c">${fx?ROTULO(fx.a):"—"}</td><td class="c">${fx?ROTULO(fx.b):"—"}</td><td class="c">${fx?fx.b-fx.a+1:"—"}</td>${meses.map(m=>`<td>${celulaServRel(g.s,o,m)}</td>`).join("")}</tr>`;
   }));
   return h + "</tbody></table>";
 }
